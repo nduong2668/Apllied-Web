@@ -92,7 +92,7 @@ function renderListItems($text) {
 </head>
 <body id="page-jobs" class="jobs-page page-jobs">
 <!-- reuse UI + modify data -->
-    <?php include("header.inc"); ?>
+    <?php include("common/header.inc"); ?>
 
     <main id="main-content" class="content-wrapper">
         <section id="jobs-intro" class="section-header">
@@ -187,7 +187,7 @@ function renderListItems($text) {
         </aside>
     </main>
 
-    <?php include("footer.inc"); ?>
+    <?php include("common/footer.inc"); ?>
 
 </body>
 </html>
