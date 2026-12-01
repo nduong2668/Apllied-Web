@@ -26,7 +26,7 @@
 </head>
 <body id="page-home" class="home-page">
 
-    <?php require __DIR__ . '/header.inc'; ?>
+    <?php require __DIR__ . '/common/header.inc'; ?>
 
     <main id="main-content" class="content-wrapper">
 
@@ -312,7 +312,7 @@
 
     </main>
 
-    <?php require __DIR__ . '/footer.inc'; ?>
+    <?php require __DIR__ . '/common/footer.inc'; ?>
 
 </body>
 </html>

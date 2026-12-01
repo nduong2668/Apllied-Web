@@ -213,7 +213,7 @@ if (empty($errors)) {
 </head>
 <body class="apply-page">
 
-    <?php include("header.inc"); ?>
+    <?php include("common/header.inc"); ?>
 
     <main id="main-content" class="content-wrapper">
         <section class="form-container-section">
@@ -250,7 +250,7 @@ if (empty($errors)) {
         </section>
     </main>
 
-    <?php include("footer.inc"); ?>
+    <?php include("common/footer.inc"); ?>
 
 </body>
 </html>
