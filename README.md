@@ -1,21 +1,22 @@
-# Applied-Web - Assignment 1 for COS10026
+# Applied-Web Part 2 for COS10026
 
 ## Pacific Alliances Smart City Consultancy LTD - Career & Recruitment Portal
 
-Quick introduction for the project
+Quick introduction for the second part of the project
 
 ---
 
-## Design Wireframe
-- **Company Name:** `Pacific Alliances Smart City Consultancy LTD`
-- **Address:** `114 Special street, Melbourne`
-- **4 Website Pages:**
-  1. `index.html` - Homepage
-  2. `job.html` - Job Position Descriptions
-  3. `apply.html` - Job Application Form
-  4. `about.html` - About the team
+## Important changes
+- **Update format of all webpage to php**
+'All pervious pages had been update and reformat to PHP'
 
-## Shared element
-- **Header:** `At the start in the body of every page`
-- **Footer:** `Before the end of the body of every page`
-- **styles.css** `A shared style sheet for every page`
+- **Common element moved to seperated files** 
+'Header, footer and navigation all become inc fies'
+
+- **Database implimentation and connectivity** 
+'create database and store jobs and team members contibution there'
+
+- **Manage page for admin**
+'To access it change the address to 'http://localhost/Apllied-Web/manage.php''
+'Username/Password for login.php is admin/admin'
+
