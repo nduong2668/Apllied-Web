@@ -30,7 +30,7 @@
 <body id="page-apply" class="apply-page">
 
     <!-- Shared Header & Navigation -->
-    <?php include("header.inc"); ?>
+    <?php include("common/header.inc"); ?>
 
     <!-- Main Job Application Form Content -->
     <main id="main-content" class="content-wrapper">
@@ -193,7 +193,7 @@
     </main>
 
     <!-- Shared Footer -->
-    <?php include("footer.inc"); ?>
+    <?php include("common/footer.inc"); ?>
 
 </body>
 </html>
