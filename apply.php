@@ -43,48 +43,40 @@
         <section id="application-form-section" class="form-container-section">
             <div id="apply-form-box" class="content-box form-card-box">
 
-                <!-- Basic client-side HTML5 validation is enabled; cross-field, date/age, and DB checks run on the server -->
-                <form id="job-application-form" class="application-form" action="process_eoi.php" method="post">
+                <!-- Client-side HTML validation is disabled (novalidate) so all validation runs on the server -->
+                <form id="job-application-form" class="application-form" action="process_eoi.php" method="post" novalidate="novalidate">
 
                     <p class="form-group">
                         <label for="jobref" class="form-label">Job reference number</label>
                         <input type="text" id="jobref" name="jobref" class="form-control"
-                               placeholder="e.g. FS001, DO017, DT023"
-                               required minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}"
-                               title="Exactly 5 alphanumeric characters (e.g. FS001)">
+                               placeholder="e.g. FS001, DO017, DT023">
                     </p>
 
                     <div class="form-row">
                         <p class="form-group form-col">
                             <label for="firstname" class="form-label">First name</label>
                             <input type="text" id="firstname" name="firstname" class="form-control"
-                                   placeholder="Maximum 20 letters"
-                                   required maxlength="20" pattern="[A-Za-z]{1,20}"
-                                   title="Up to 20 alphabetical letters only">
+                                   placeholder="Maximum 20 letters">
                         </p>
 
                         <p class="form-group form-col">
                             <label for="lastname" class="form-label">Last name</label>
                             <input type="text" id="lastname" name="lastname" class="form-control"
-                                   placeholder="Maximum 20 letters"
-                                   required maxlength="20" pattern="[A-Za-z]{1,20}"
-                                   title="Up to 20 alphabetical letters only">
+                                   placeholder="Maximum 20 letters">
                         </p>
                     </div>
 
                     <p class="form-group">
                         <label for="dob" class="form-label">Date of birth</label>
                         <input type="text" id="dob" name="dob" class="form-control"
-                               placeholder="dd/mm/yyyy"
-                               required maxlength="10" pattern="\d{2}/\d{2}/\d{4}"
-                               title="Use dd/mm/yyyy format">
+                               placeholder="dd/mm/yyyy">
                     </p>
 
                     <fieldset class="form-fieldset">
                         <legend class="form-legend">Gender</legend>
                         <div class="radio-options-group">
                             <label class="radio-option-label">
-                                <input type="radio" id="female" name="gender" value="female" required>
+                                <input type="radio" id="female" name="gender" value="female">
                                 Female
                             </label>
 
@@ -103,21 +95,19 @@
                     <p class="form-group">
                         <label for="street" class="form-label">Street address</label>
                         <input type="text" id="street" name="street" class="form-control"
-                               placeholder="Maximum 40 characters"
-                               required maxlength="40">
+                               placeholder="Maximum 40 characters">
                     </p>
 
                     <div class="form-row">
                         <p class="form-group form-col">
                             <label for="suburb" class="form-label">Suburb/Town</label>
                             <input type="text" id="suburb" name="suburb" class="form-control"
-                                   placeholder="Maximum 40 characters"
-                                   required maxlength="40">
+                                   placeholder="Maximum 40 characters">
                         </p>
 
                         <p class="form-group form-col">
                             <label for="state" class="form-label">State</label>
-                            <select id="state" name="state" class="form-control form-select" required>
+                            <select id="state" name="state" class="form-control form-select">
                                 <option value="">Please select</option>
                                 <option value="VIC">VIC</option>
                                 <option value="NSW">NSW</option>
@@ -133,26 +123,21 @@
                         <p class="form-group form-col">
                             <label for="postcode" class="form-label">Postcode</label>
                             <input type="text" id="postcode" name="postcode" class="form-control"
-                                   placeholder="4 digits (e.g. 3000)"
-                                   required minlength="4" maxlength="4" pattern="\d{4}"
-                                   title="Exactly 4 digits (e.g. 3000)">
+                                   placeholder="4 digits (e.g. 3000)">
                         </p>
                     </div>
 
                     <div class="form-row">
                         <p class="form-group form-col">
                             <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" class="form-control"
-                                   placeholder="name@example.com"
-                                   required maxlength="100">
+                            <input type="text" id="email" name="email" class="form-control"
+                                   placeholder="name@example.com">
                         </p>
 
                         <p class="form-group form-col">
                             <label for="phone" class="form-label">Phone number</label>
                             <input type="text" id="phone" name="phone" class="form-control"
-                                   placeholder="8 to 12 digits or spaces"
-                                   required minlength="8" maxlength="12" pattern="[0-9 ]{8,12}"
-                                   title="8 to 12 digits or spaces">
+                                   placeholder="8 to 12 digits or spaces">
                         </p>
                     </div>
 
