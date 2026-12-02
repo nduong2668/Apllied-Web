@@ -305,7 +305,6 @@ $filtersActive = ($filters['job_ref'] !== '' || $filters['first_name'] !== '' ||
     <main id="main-content" class="content-wrapper">
         <section id="manage-intro" class="section-header">
             <h2 id="manage-heading" class="section-title">Manage Expressions of Interest</h2>
-            <p id="manage-subheading" class="section-subtitle">Review, filter, update and remove applicant EOIs.</p>
         </section>
  
         <div class="manage-topbar">
