@@ -7,7 +7,7 @@ if (!$conn) {
     die("<p>Database connection failure: " . htmlspecialchars(mysqli_connect_error()) . "</p>");
 }
 // create search bar process; get = searched keywords in url WITHOUT modification
-$search = isset($_GET['search']) ? trim($_GET['search']) : '';
+$search = (isset($_GET['search']) && is_string($_GET['search'])) ? trim($_GET['search']) : '';
 // sql query + check availability; prepared statments avoid sql injections (AI)
 if ($search !== '') {
     $sql = "SELECT * FROM jobs 
@@ -61,6 +61,13 @@ function renderListItems($text) {
             margin-bottom: 28px;
             scroll-margin-top: 100px;
         }
+        .jobs-page .job-aside {
+            float: right;
+            width: 25%;
+            margin: 0 0 20px 20px;
+            padding: 24px 20px;
+            text-align: left;
+        }
         .job-search-form {
             margin: 18px 0 24px 0;
             display: flex;
@@ -83,9 +90,14 @@ function renderListItems($text) {
             font-weight: bold;
         }
         @media (max-width: 992px) {
-            .job-listing {
+            .job-listing,
+            .jobs-page .job-aside {
                 float: none;
                 width: 100%;
+                margin-left: 0;
+            }
+            .jobs-page .job-aside {
+                margin-bottom: 24px;
             }
         }
     </style>
@@ -102,7 +114,7 @@ function renderListItems($text) {
                 energy monitoring, and urban services management. Below are our open positions. Please quote the reference number when you apply.
             </p>
 <!-- save keywords typed + search bar -->
-            <form method="get" action="jobs.php" class="job-search-form">
+            <form method="get" action="jobs.php" class="job-search-form" novalidate="novalidate">
                 <input type="text" name="search" class="job-search-input"
                        placeholder="Search by title, ref (e.g. FS001), or location..."
                        value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
@@ -112,6 +124,17 @@ function renderListItems($text) {
                 <?php endif; ?>
             </form>
         </section>
+
+        <aside id="how-to-apply" class="content-box cta-card-box job-aside" style="border: 2px solid var(--border-light);">
+            <h2 class="box-title job-aside-title">How to Apply</h2>
+            <ol class="job-order-list">
+                <li>Choose the position and note its reference number.</li>
+                <li>Prepare your CV and a short cover letter.</li>
+                <li>Complete the form on our <a href="<?= $siteNavigation['apply']['href'] ?>">Apply page</a>.</li>
+                <li>Our HR team will contact shortlisted candidates within two weeks.</li>
+            </ol>
+            <p class="job-note"><small>We are an equal opportunity employer.</small></p>
+        </aside>
 
         <?php if ($result && mysqli_num_rows($result) > 0): ?>
             <?php while ($row = mysqli_fetch_assoc($result)): ?>
@@ -173,18 +196,6 @@ function renderListItems($text) {
                 </article>
             </section>
         <?php endif; ?>
-
-        <aside id="how-to-apply" class="content-box cta-card-box job-aside" style="float: right; width: 25%; margin: 0 0 20px 20px; 
-        padding: 24px 20px; border: 2px solid var(--border-light); text-align: left;">
-            <h2 class="box-title job-aside-title">How to Apply</h2>
-            <ol class="job-order-list">
-                <li>Choose the position and note its reference number.</li>
-                <li>Prepare your CV and a short cover letter.</li>
-                <li>Complete the form on our <a href="<?= $siteNavigation['apply']['href'] ?>">Apply page</a>.</li>
-                <li>Our HR team will contact shortlisted candidates within two weeks.</li>
-            </ol>
-            <p class="job-note"><small>We are an equal opportunity employer.</small></p>
-        </aside>
     </main>
 
     <?php include("common/footer.inc"); ?>
