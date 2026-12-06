@@ -46,7 +46,7 @@
             <p class="footer-text">Access sprint tracking boards, open source repositories, and professional networks:</p>
             <ul id="footer-social-list" class="footer-social-links">
                 <li class="social-item"><a class="social-link" href="https://student-team-x2fsvdeh.atlassian.net/jira/software/projects/KAN/boards/1?filter=&amp;groupBy=none" target="_blank" rel="noopener noreferrer">Jira Project Board</a></li>
-                <li class="social-item"><a class="social-link" href="https://github.com/nduong2668/Apllied-Web" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+                <li class="social-item"><a class="social-link" href="https://github.com/nduong2668/Apllied-Web/tree/project2" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
                 <li class="social-item"><a class="social-link" href="mailto:106724856@student.swin.edu.au">Email</a></li>
             </ul>
         </div>

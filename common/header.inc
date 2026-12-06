@@ -12,7 +12,7 @@ $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
         <nav id="main-navbar" class="site-navbar" aria-label="Main Navigation">
             <ul id="navbar-menu" class="navbar-list">
                 <?php foreach ($siteNavigation as $pageId => $page): ?>
-                    <?php $isCurrentPage = $currentPage === $page['href']; ?>
+                    <?php $isCurrentPage = ($currentPage === $page['href']) || ($pageId === 'manage' && $currentPage === 'login.php'); ?>
                     <li class="navbar-item">
                         <a id="nav-link-<?= $pageId ?>" class="navbar-link<?= $isCurrentPage ? ' active' : '' ?>"
                            href="<?= $page['href'] ?>"<?= $isCurrentPage ? ' aria-current="page"' : '' ?>><?= $page['label'] ?></a>
