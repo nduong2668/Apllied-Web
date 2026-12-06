@@ -51,10 +51,10 @@
 
         <section id="search-section" class="search-form-section">
             <div class="content-box" style="text-align: center; max-width: 820px; margin: 0 auto;">
-                <form class="search-form" action="jobs.php" method="get" role="search">
+                <form class="search-form" action="jobs.php" method="get" role="search" novalidate="novalidate">
                     <label for="site-search" class="search-label">Search Open Smart City Consultancy &amp; Urban Infrastructure Roles</label>
                     <div class="search-box-wrapper">
-                        <input type="search" id="site-search" name="search" class="search-input" placeholder="e.g. Full-Stack Engineer, DO017, Melbourne" required>
+                        <input type="search" id="site-search" name="search" class="search-input" placeholder="e.g. Full-Stack Engineer, DO017, Melbourne">
                         <button type="submit" class="search-button">Search</button>
                     </div>
                 </form>

@@ -13,7 +13,7 @@ if (session_status() === PHP_SESSION_NONE) {
     ]);
     session_start();
 }
- 
+
 const SESSION_IDLE_LIMIT = 1800;  // auto logout after 30 minutes of inactivity
  
 // Escape output for HTML. double_encode=false because process_eoi.php already stores
@@ -47,7 +47,8 @@ function csrf_field() {
  
 function csrf_valid() {
     return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
-        && hash_equals($_SESSION['csrf_token'], (string)$_POST['csrf_token']);
+        && is_string($_POST['csrf_token'])
+        && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
 }
  
 // ---- Login state ----
@@ -134,8 +135,8 @@ $error    = '';
 $username = '';
  
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim((string)($_POST['username'] ?? ''));
-    $password = (string)($_POST['password'] ?? '');
+    $username = is_string($_POST['username'] ?? null) ? trim($_POST['username']) : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
     $generic  = 'Invalid username or password.';
  
     if (!csrf_valid()) {
@@ -251,14 +252,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <p class="form-group">
                         <label for="username" class="form-label">Username</label>
                         <input type="text" id="username" name="username" class="form-control"
-                               maxlength="50" autocomplete="username"
+                               autocomplete="username"
                                value="<?php echo e($username); ?>">
                     </p>
  
                     <p class="form-group">
                         <label for="password" class="form-label">Password</label>
                         <input type="password" id="password" name="password" class="form-control"
-                               maxlength="200" autocomplete="current-password">
+                               autocomplete="current-password">
                     </p>
  
                     <div class="form-actions-box">
@@ -270,9 +271,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </section>
     </main>
- 
+
     <?php include 'common/footer.inc'; ?>
- 
+
 </body>
 </html>
- 
+

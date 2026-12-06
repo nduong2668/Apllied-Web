@@ -18,15 +18,17 @@ if (!function_exists('pa_ensure_database')) {
         $oldMode = $driver->report_mode;           // restore the caller's error mode when finished
         $driver->report_mode = MYSQLI_REPORT_OFF;
 
-        $tables = ['jobs', 'eoi', 'users', 'about'];
+        // Only check core tables here; if `eoi` alone is dropped during testing,
+        // `process_eoi.php` will create a fresh empty `eoi` table on submission as required.
+        $coreTables = ['jobs', 'users', 'about'];
 
-        // ---- fast path: database and all tables already there ----
+        // ---- fast path: database and core tables already there ----
         $conn = @mysqli_connect($host, $user, $pwd, $db);
         if ($conn) {
-            $list  = "'" . implode("','", $tables) . "'";
+            $list  = "'" . implode("','", $coreTables) . "'";
             $res   = mysqli_query($conn, "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ($list)");
             $count = $res ? (int)mysqli_fetch_row($res)[0] : 0;
-            if ($count === count($tables)) {
+            if ($count === count($coreTables)) {
                 mysqli_close($conn);
                 $driver->report_mode = $oldMode;
                 return;
@@ -61,7 +63,7 @@ if (!function_exists('pa_ensure_database')) {
         };
 
         // ---------------- jobs ----------------
-        $had = $exists('jobs');
+        $hadJobs = $exists('jobs');
         mysqli_query($conn, "CREATE TABLE IF NOT EXISTS jobs (
             job_id INT(11) NOT NULL AUTO_INCREMENT,
             job_ref VARCHAR(10) NOT NULL,
@@ -76,7 +78,7 @@ if (!function_exists('pa_ensure_database')) {
             PRIMARY KEY (job_id),
             UNIQUE KEY job_ref (job_ref)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
-        if (!$had) {
+        if (!$hadJobs) {
             $insert('jobs', ['job_ref', 'title', 'summary', 'salary', 'reports_to', 'location', 'responsibilities', 'essential_req', 'preferable_req'], [
         ["FS001", "Senior Full-Stack Engineer", "Architect and deploy real-time transit telematics interfaces and microservices using React, Node.js, and high-performance WebSocket streams.", "AUD 7,000 - 10,000 per month, depending on experience", "Head of Smart Transit & Urban Mobility", "Melbourne / Remote (Hybrid)", "Architect responsive telematics dashboards for municipal transit operators using React.\nBuild high-throughput microservices for real-time vehicle GPS tracking with Node.js.\nIntegrate WebSocket streams for live passenger information systems.\nReview code and mentor junior full-stack developers in spatial data handling.\nWork closely with city planners and product owners to translate requirements into features.", "Bachelor's degree in Computer Science, Software Engineering or related field.\n5+ years of professional full-stack web development experience.\nStrong proficiency in JavaScript (ES6+), React, and Node.js.\nExperience handling real-time data streaming and WebSockets.", "Experience with TypeScript and GIS mapping libraries (Leaflet / Mapbox).\nFamiliarity with containerised deployment via Docker and Kubernetes.\nPrior work in intelligent transportation or telematics systems."],
         ["DO017", "DevOps & Cloud Architect", "Engineer secure, fault-tolerant cloud infrastructures and automated CI/CD pipelines governing critical smart grid SCADA and urban services data.", "AUD 8,000 - 11,500 per month, depending on experience", "Head of Critical Infrastructure & Security", "Melbourne / Remote (Hybrid)", "Design and maintain automated CI/CD pipelines for smart grid and urban data services.\nArchitect fault-tolerant cloud infrastructure on AWS/GCP using Terraform (IaC).\nOperate and scale high-availability Kubernetes clusters for critical SCADA telemetry.\nEnforce strict zero-trust security controls across municipal cloud endpoints.\nLead incident response and post-incident reviews for high-reliability infrastructure.", "Bachelor's degree in Computer Science, IT or a related field.\n5+ years of experience in DevOps, Cloud Engineering, or Systems Architecture.\nHands-on expertise with Docker, Kubernetes, Terraform, and Linux administration.\nStrong knowledge of cloud network security and encryption standards.", "AWS or GCP Solutions Architect / DevOps Professional certification.\nExperience with Grafana, Prometheus, and IoT telemetry monitoring tools.\nUnderstanding of industrial SCADA systems or smart utility networks."],
@@ -84,28 +86,27 @@ if (!function_exists('pa_ensure_database')) {
             ]);
         }
 
-        // ---------------- eoi ----------------
-        $had = $exists('eoi');
-        mysqli_query($conn, "CREATE TABLE IF NOT EXISTS eoi (
-            EOInumber INT(11) NOT NULL AUTO_INCREMENT,
-            job_ref VARCHAR(5) NOT NULL,
-            first_name VARCHAR(20) NOT NULL,
-            last_name VARCHAR(20) NOT NULL,
-            dob DATE NOT NULL,
-            gender ENUM('female','male','other') NOT NULL,
-            street_address VARCHAR(40) NOT NULL,
-            suburb VARCHAR(40) NOT NULL,
-            state ENUM('VIC','NSW','QLD','NT','WA','SA','TAS','ACT') NOT NULL,
-            postcode CHAR(4) NOT NULL,
-            email VARCHAR(100) NOT NULL,
-            phone VARCHAR(12) NOT NULL,
-            skills VARCHAR(255) NOT NULL DEFAULT '',
-            other_skills TEXT DEFAULT NULL,
-            status ENUM('New','Current','Final') NOT NULL DEFAULT 'New',
-            submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (EOInumber)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
-        if (!$had) {
+        // ---------------- eoi (seeded only on initial database setup) ----------------
+        if (!$hadJobs && !$exists('eoi')) {
+            mysqli_query($conn, "CREATE TABLE IF NOT EXISTS eoi (
+                EOInumber INT(11) NOT NULL AUTO_INCREMENT,
+                job_ref VARCHAR(5) NOT NULL,
+                first_name VARCHAR(20) NOT NULL,
+                last_name VARCHAR(20) NOT NULL,
+                dob DATE NOT NULL,
+                gender ENUM('female','male','other') NOT NULL,
+                street_address VARCHAR(40) NOT NULL,
+                suburb VARCHAR(40) NOT NULL,
+                state ENUM('VIC','NSW','QLD','NT','WA','SA','TAS','ACT') NOT NULL,
+                postcode CHAR(4) NOT NULL,
+                email VARCHAR(100) NOT NULL,
+                phone VARCHAR(12) NOT NULL,
+                skills VARCHAR(255) NOT NULL DEFAULT '',
+                other_skills TEXT DEFAULT NULL,
+                status ENUM('New','Current','Final') NOT NULL DEFAULT 'New',
+                submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (EOInumber)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
             $insert('eoi', ['job_ref', 'first_name', 'last_name', 'dob', 'gender', 'street_address', 'suburb', 'state', 'postcode', 'email', 'phone', 'skills', 'other_skills', 'status'], [
         ["FS001", "Duong", "Nguyen", "2005-04-18", "male", "114 Special Street", "Melbourne", "VIC", "3000", "duong.nguyen@example.com", "0412 345 678", "IoT Telemetry, GIS Mapping, Cloud and Edge Computing", "TypeScript, WebSocket transit dashboards, Leaflet spatial visualisations", "New"],
         ["DO017", "Sarah", "Connor", "1996-09-12", "female", "45 Harbour Road", "Sydney", "NSW", "2000", "sarah.connor@example.com", "0423456789", "SCADA, Cloud and Edge Computing", "Terraform IaC, Kubernetes high-availability clusters, Prometheus monitoring", "Current"],
