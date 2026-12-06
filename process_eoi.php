@@ -210,7 +210,7 @@ if (empty($errors)) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci";
             mysqli_query($conn, $create_sql);
 
-            // Insert validated record using Prepared Statement (prevents SQL Injection)
+            // GenAI assistance: Insert validated record using Prepared Statement to prevent SQL injection
             $insert_sql = "INSERT INTO eoi
                 (job_ref, first_name, last_name, dob, gender, street_address, suburb, state, postcode, email, phone, skills, other_skills)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
