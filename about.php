@@ -7,7 +7,7 @@ $members = [];
 $aboutError = '';
 $conn = @mysqli_connect($host, $user, $pwd, $sql_db);
 if (!$conn) {
-    $aboutError = 'db connection failure: ' . htmlspecialchars(mysqli_connect_error());
+    $aboutError = 'Database connection failure: ' . mysqli_connect_error();
 } else {
     mysqli_set_charset($conn, 'utf8mb4');
     $result = mysqli_query($conn, "SELECT member_name, part_1, part_2 FROM about ORDER BY member_id ASC");
@@ -118,6 +118,13 @@ function about_text($value, $placeholder = 'Not yet filled in.') {
 
         <section class="overview-section content-box about-section-spacing">
             <h2 class="section-title">Member Contributions</h2>
+            <?php if ($aboutError !== ''): ?>
+                <p class="box-text" role="alert" style="color: #C62828; font-weight: 600; margin-top: 12px;">
+                    <?php echo htmlspecialchars($aboutError, ENT_QUOTES, 'UTF-8'); ?>
+                </p>
+            <?php elseif (empty($members)): ?>
+                <p class="box-text" style="margin-top: 12px;">No member contribution records found.</p>
+            <?php else: ?>
             <table class="fun-facts-table"> <!--reuse css-->
                 <caption>What each member completed in Project 1 and Project 2</caption>
                 <thead>
@@ -137,6 +144,7 @@ function about_text($value, $placeholder = 'Not yet filled in.') {
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            <?php endif; ?>
         </section>
 
         <section class="overview-section content-box about-section-spacing">
@@ -176,3 +184,4 @@ function about_text($value, $placeholder = 'Not yet filled in.') {
     include 'common/footer.inc';
 ?>
 </body>
+</html>
