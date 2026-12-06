@@ -1,14 +1,17 @@
 <?php
 // connect db requirements 
+mysqli_report(MYSQLI_REPORT_OFF);
 require_once("settings.php");
 
 $conn = @mysqli_connect($host, $user, $pwd, $sql_db);
 if (!$conn) {
-    die("<p>Database connection failure: " . htmlspecialchars(mysqli_connect_error()) . "</p>");
+    die("<p>Database connection failure: " . htmlspecialchars(mysqli_connect_error(), ENT_QUOTES, 'UTF-8') . "</p>");
 }
+mysqli_set_charset($conn, 'utf8mb4');
 // create search bar process; get = searched keywords in url WITHOUT modification
 $search = (isset($_GET['search']) && is_string($_GET['search'])) ? trim($_GET['search']) : '';
 // sql query + check availability; prepared statments avoid sql injections (AI)
+$result = false;
 if ($search !== '') {
     $sql = "SELECT * FROM jobs 
             WHERE title LIKE ? 
@@ -17,11 +20,13 @@ if ($search !== '') {
                OR location LIKE ? 
             ORDER BY job_id ASC";
     $stmt = mysqli_prepare($conn, $sql);
-    $param = "%" . $search . "%";
-    // avoid sql injections
-    mysqli_stmt_bind_param($stmt, "ssss", $param, $param, $param, $param);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
+    if ($stmt) {
+        $param = "%" . $search . "%";
+        // avoid sql injections
+        mysqli_stmt_bind_param($stmt, "ssss", $param, $param, $param, $param);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+    }
 } else {
     $sql = "SELECT * FROM jobs ORDER BY job_id ASC";
     $result = mysqli_query($conn, $sql);
@@ -204,7 +209,7 @@ function renderListItems($text) {
 </html>
 <!-- memory-free + close -->
 <?php
-if (isset($stmt)) {
+if (isset($stmt) && $stmt) {
     mysqli_stmt_close($stmt);
 }
 mysqli_close($conn);
