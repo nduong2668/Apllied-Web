@@ -47,7 +47,8 @@ function csrf_field() {
  
 function csrf_valid() {
     return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
-        && hash_equals($_SESSION['csrf_token'], (string)$_POST['csrf_token']);
+        && is_string($_POST['csrf_token'])
+        && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
 }
  
 // ---- Login state ----
@@ -145,21 +146,22 @@ function read_filters(array $src, array $sortable) {
     $f = ['job_ref' => '', 'first_name' => '', 'last_name' => '', 'sort' => 'EOInumber', 'dir' => 'ASC'];
     $errs = [];
  
-    $jr = strtoupper(trim((string)($src['job_ref'] ?? '')));
+    $jr = is_string($src['job_ref'] ?? null) ? strtoupper(trim($src['job_ref'])) : '';
     if ($jr !== '') {
         if (preg_match('/^[A-Z0-9]{1,5}$/', $jr)) { $f['job_ref'] = $jr; }
         else { $errs[] = 'Job reference must be up to 5 letters or digits.'; }
     }
     foreach (['first_name' => 'First name', 'last_name' => 'Last name'] as $key => $label) {
-        $v = trim((string)($src[$key] ?? ''));
+        $v = is_string($src[$key] ?? null) ? trim($src[$key]) : '';
         if ($v !== '') {
             if (preg_match('/^[A-Za-z]{1,20}$/', $v)) { $f[$key] = $v; }
             else { $errs[] = "$label must be up to 20 letters only."; }
         }
     }
-    $s = (string)($src['sort'] ?? '');
+    $s = is_string($src['sort'] ?? null) ? $src['sort'] : '';
     if (isset($sortable[$s])) { $f['sort'] = $s; }
-    $f['dir'] = (strtoupper((string)($src['dir'] ?? '')) === 'DESC') ? 'DESC' : 'ASC';
+    $dirVal = is_string($src['dir'] ?? null) ? strtoupper($src['dir']) : '';
+    $f['dir'] = ($dirVal === 'DESC') ? 'DESC' : 'ASC';
     return [$f, $errs];
 }
  
@@ -183,7 +185,7 @@ $confirmDelete = null;                    // set when the delete confirmation pa
 if ($conn && $_SERVER['REQUEST_METHOD'] === 'POST') {
     list($pf, ) = read_filters($_POST, $sortable);
     $back   = 'manage.php?' . http_build_query($pf);
-    $action = (string)($_POST['action'] ?? '');
+    $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
  
     if (!csrf_valid()) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Security check failed. Please try again.'];
@@ -193,7 +195,7 @@ if ($conn && $_SERVER['REQUEST_METHOD'] === 'POST') {
  
     if ($action === 'update_status') {
         $id     = filter_var($_POST['eoi_number'] ?? '', FILTER_VALIDATE_INT);
-        $status = (string)($_POST['status'] ?? '');
+        $status = is_string($_POST['status'] ?? null) ? $_POST['status'] : '';
         if ($id === false || $id < 1 || !in_array($status, $statuses, true)) {
             $_SESSION['flash'] = ['type' => 'error', 'text' => 'Invalid status update request.'];
         } else {
@@ -207,7 +209,7 @@ if ($conn && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
  
     if ($action === 'delete_request' || $action === 'delete_confirm') {
-        $ref = strtoupper(trim((string)($_POST['delete_job_ref'] ?? '')));
+        $ref = is_string($_POST['delete_job_ref'] ?? null) ? strtoupper(trim($_POST['delete_job_ref'])) : '';
         if (!preg_match('/^[A-Z0-9]{5}$/', $ref)) {
             $_SESSION['flash'] = ['type' => 'error', 'text' => 'Please choose a valid job reference to delete.'];
             header('Location: ' . $back);
@@ -356,17 +358,17 @@ $filtersActive = ($filters['job_ref'] !== '' || $filters['first_name'] !== '' ||
                     <div class="filter-row">
                         <p class="form-group form-col">
                             <label for="f-job-ref" class="form-label">Job reference</label>
-                            <input type="text" id="f-job-ref" name="job_ref" class="form-control" maxlength="5"
+                            <input type="text" id="f-job-ref" name="job_ref" class="form-control"
                                    placeholder="e.g. FS001" value="<?php echo e($filters['job_ref']); ?>">
                         </p>
                         <p class="form-group form-col">
                             <label for="f-first" class="form-label">First name</label>
-                            <input type="text" id="f-first" name="first_name" class="form-control" maxlength="20"
+                            <input type="text" id="f-first" name="first_name" class="form-control"
                                    value="<?php echo e($filters['first_name']); ?>">
                         </p>
                         <p class="form-group form-col">
                             <label for="f-last" class="form-label">Last name</label>
-                            <input type="text" id="f-last" name="last_name" class="form-control" maxlength="20"
+                            <input type="text" id="f-last" name="last_name" class="form-control"
                                    value="<?php echo e($filters['last_name']); ?>">
                         </p>
                     </div>

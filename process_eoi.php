@@ -7,15 +7,24 @@ if ($_SERVER["REQUEST_METHOD"] != "POST" || !isset($_POST["jobref"])) {
     exit();
 }
 
-// 2. Sanitise helper function (trim, strip slashes, escape HTML)
-function sanitise_input($data) {
+// 2. Sanitise helper function (type check, trim, strip slashes, optional HTML escape)
+function sanitise_input($data, $escape_html = false) {
+    if (!is_string($data)) {
+        return "";
+    }
     $data = trim($data);
     $data = stripslashes($data);
-    $data = htmlspecialchars($data, ENT_QUOTES, "UTF-8");
+    if ($escape_html) {
+        $data = htmlspecialchars($data, ENT_QUOTES, "UTF-8");
+    }
     return $data;
 }
 
-// Read and sanitise all form inputs
+function str_len_utf8($value) {
+    return function_exists("mb_strlen") ? mb_strlen($value, "UTF-8") : strlen($value);
+}
+
+// Read and clean all form inputs (HTML escaping is applied on output so lengths/DB values stay accurate)
 $jobref        = strtoupper(sanitise_input($_POST["jobref"] ?? ""));
 $firstname     = sanitise_input($_POST["firstname"] ?? "");
 $lastname      = sanitise_input($_POST["lastname"] ?? "");
@@ -30,10 +39,27 @@ $phone         = sanitise_input($_POST["phone"] ?? "");
 $otherskills   = sanitise_input($_POST["otherskills"] ?? "");
 $other_checked = isset($_POST["other_skills_check"]);
 
-$skills_array = [];
-if (isset($_POST["skills"]) && is_array($_POST["skills"])) {
-    foreach ($_POST["skills"] as $item) {
-        $skills_array[] = sanitise_input($item);
+$allowed_skills = [
+    "IoT Telemetry",
+    "SCADA",
+    "GIS Mapping",
+    "Python Data Science",
+    "Cloud and Edge Computing"
+];
+$skills_array  = [];
+$invalid_skill = false;
+if (isset($_POST["skills"])) {
+    if (!is_array($_POST["skills"])) {
+        $invalid_skill = true;
+    } else {
+        foreach ($_POST["skills"] as $item) {
+            $clean_skill = sanitise_input($item);
+            if (!in_array($clean_skill, $allowed_skills, true)) {
+                $invalid_skill = true;
+            } elseif (!in_array($clean_skill, $skills_array, true)) {
+                $skills_array[] = $clean_skill;
+            }
+        }
     }
 }
 $skills_str = implode(", ", $skills_array);
@@ -84,10 +110,10 @@ if (!in_array($gender, ["female", "male", "other"])) {
 }
 
 // Street & Suburb: required, max 40 characters
-if ($street == "" || strlen($street) > 40) {
+if ($street == "" || str_len_utf8($street) > 40) {
     $errors[] = "Street address is required and must not exceed 40 characters.";
 }
-if ($suburb == "" || strlen($suburb) > 40) {
+if ($suburb == "" || str_len_utf8($suburb) > 40) {
     $errors[] = "Suburb/Town is required and must not exceed 40 characters.";
 }
 
@@ -121,10 +147,15 @@ if ($email == "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = "Please enter a valid email address.";
 }
 
-// Phone: 8 to 12 digits or spaces (and must contain digits)
+// Phone: 8 to 12 digits or spaces (and must contain at least 8 digits)
 $digits_only = str_replace(" ", "", $phone);
-if (!preg_match("/^[0-9 ]{8,12}$/", $phone) || strlen($digits_only) < 6) {
-    $errors[] = "Phone number must be 8 to 12 digits or spaces.";
+if (!preg_match("/^[0-9 ]{8,12}$/", $phone) || strlen($digits_only) < 8) {
+    $errors[] = "Phone number must be 8 to 12 digits or spaces (at least 8 digits).";
+}
+
+// Skills: must match allowed checkbox options if selected
+if ($invalid_skill) {
+    $errors[] = "Invalid skill selection.";
 }
 
 // Other skills: required if 'Other skills...' checkbox is ticked
@@ -143,6 +174,7 @@ if (empty($errors)) {
     if (!$conn) {
         $errors[] = "Database connection failed. Please check MySQL in XAMPP.";
     } else {
+        mysqli_set_charset($conn, "utf8mb4");
         // Optional check: verify job reference exists in jobs table
         $check_jobs = mysqli_query($conn, "SHOW TABLES LIKE 'jobs'");
         if ($check_jobs && mysqli_num_rows($check_jobs) > 0) {
@@ -174,8 +206,8 @@ if (empty($errors)) {
                 skills VARCHAR(255) NOT NULL DEFAULT '',
                 other_skills TEXT DEFAULT NULL,
                 status ENUM('New','Current','Final') NOT NULL DEFAULT 'New',
-                submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )";
+                submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci";
             mysqli_query($conn, $create_sql);
 
             // Insert validated record using Prepared Statement (prevents SQL Injection)
@@ -222,12 +254,12 @@ if (empty($errors)) {
                 <?php if ($eoi_number > 0): ?>
                     <h2 class="box-title">Application Submitted Successfully!</h2>
                     <p class="box-text">
-                        Thank you, <strong><?php echo "$firstname $lastname"; ?></strong>, for applying for position
-                        <strong><?php echo $jobref; ?></strong>.
+                        Thank you, <strong><?php echo sanitise_input("$firstname $lastname", true); ?></strong>, for applying for position
+                        <strong><?php echo sanitise_input($jobref, true); ?></strong>.
                     </p>
                     <p class="box-text" style="margin: 16px 0; font-size: 1.15rem;">
                         Your auto-generated EOI Reference Number is:
-                        <strong style="color: var(--color-kikyo-iroiro); font-size: 1.4rem;">#<?php echo $eoi_number; ?></strong>
+                        <strong style="color: var(--color-kikyo-iroiro); font-size: 1.4rem;">#<?php echo (int)$eoi_number; ?></strong>
                         (Status: <strong>New</strong>)
                     </p>
                     <div class="form-actions-box">
@@ -238,7 +270,7 @@ if (empty($errors)) {
                     <h2 class="box-title" style="color: #C62828;">Submission Failed - Please Fix the Following Errors:</h2>
                     <ul class="job-list" style="margin: 16px 0 24px;">
                         <?php foreach ($errors as $error): ?>
-                            <li><?php echo $error; ?></li>
+                            <li><?php echo htmlspecialchars($error, ENT_QUOTES, "UTF-8"); ?></li>
                         <?php endforeach; ?>
                     </ul>
                     <div class="form-actions-box">
